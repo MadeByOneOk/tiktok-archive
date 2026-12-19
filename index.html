@@ -3,125 +3,130 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TikTok Archive</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
-    margin: 0;
-    background: #000;
-    color: white;
-    font-family: Arial, sans-serif;
+  margin: 0;
+  background: #080808;
+  color: white;
+  font-family: Arial, sans-serif;
 }
 
 header {
-    height: 65px;
-    border-bottom: 1px solid #292929;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 25px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  border-bottom: 1px solid #222;
+  font-size: 21px;
+  font-weight: bold;
 }
 
-.logo { font-size: 24px; font-weight: bold; }
-.logo span { color: #fe2c55; }
-
-button, input {
-    padding: 12px;
-    border: none;
-    border-radius: 5px;
-}
-
-button {
-    background: #fe2c55;
-    color: white;
-    cursor: pointer;
-    font-weight: bold;
-}
-
-.layout {
-    display: flex;
-}
-
-.sidebar {
-    width: 210px;
-    padding: 20px;
-    border-right: 1px solid #292929;
-    height: calc(100vh - 65px);
-}
-
-.sidebar div {
-    padding: 15px 5px;
-    cursor: pointer;
-}
-
-main {
-    flex: 1;
-    padding: 20px;
-}
-
-.tabs {
-    text-align: center;
-    margin-bottom: 20px;
-}
-
-.tabs span {
-    margin: 15px;
-    cursor: pointer;
-    color: #aaa;
-}
-
-.tabs .active {
-    color: white;
-    font-weight: bold;
+header span {
+  color: #fe2c55;
 }
 
 #feed {
-    height: calc(100vh - 105px);
-    overflow-y: scroll;
-    scroll-snap-type: y mandatory;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+  height: calc(100dvh - 60px);
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
 }
 
-.video {
-    width: 340px;
-    height: 100%;
-    min-height: 100%;
-    flex-shrink: 0;
-    scroll-snap-align: start;
+.video-card {
+  height: calc(100dvh - 60px);
+  min-height: 400px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  scroll-snap-align: start;
+  position: relative;
+  border-bottom: 1px solid #222;
 }
 
-.video iframe {
-    width: 100%;
-    height: 100%;
-    border: none;
+.video-wrap {
+  height: 100%;
+  width: min(100%, 430px);
+  position: relative;
+  background: #111;
 }
 
-.admin {
-    margin: 20px auto;
-    padding: 20px;
-    max-width: 500px;
-    background: #181818;
-    border-radius: 10px;
+video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
-.admin input {
-    width: 100%;
-    margin: 8px 0;
-    background: #292929;
-    color: white;
+.info {
+  position: absolute;
+  bottom: 25px;
+  left: 15px;
+  right: 75px;
+  text-shadow: 0 1px 4px black;
 }
 
-.admin button { width: 100%; }
+.username {
+  font-weight: bold;
+  margin-bottom: 8px;
+}
 
-@media(max-width: 650px) {
-    .sidebar { display: none; }
-    main { padding: 10px; }
-    .video { width: 100%; max-width: 340px; }
+.description {
+  font-size: 14px;
+}
+
+.actions {
+  position: absolute;
+  right: 12px;
+  bottom: 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  align-items: center;
+}
+
+.actions button {
+  border: none;
+  background: #222;
+  color: white;
+  border-radius: 50%;
+  width: 45px;
+  height: 45px;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.actions small {
+  font-size: 11px;
+}
+
+#add-panel {
+  padding: 15px;
+  background: #151515;
+  border-bottom: 1px solid #333;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin: 6px 0;
+  background: #222;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 6px;
+}
+
+#add-panel button {
+  padding: 11px 16px;
+  background: #fe2c55;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
 }
 </style>
 </head>
@@ -129,111 +134,140 @@ main {
 <body>
 
 <header>
-    <div class="logo">TikTok<span> Archive</span></div>
-    <button onclick="toggleAdmin()">＋ Add video</button>
+  TikTok <span>&nbsp;Archive</span>
 </header>
 
-<div class="layout">
-
-<aside class="sidebar">
-    <div>⌂ Home</div>
-    <div>⌕ Discover</div>
-    <div>♡ Favorites</div>
-    <div>▤ Archive</div>
-    <div>♙ Profile</div>
-</aside>
-
-<main>
-
-<div class="tabs">
-    <span>Following</span>
-    <span class="active">For You</span>
-</div>
-
-<section class="admin" id="admin" hidden>
-    <h3>Add an archived TikTok</h3>
-
-    <input id="videoURL"
-        placeholder="Paste TikTok video URL">
-
-    <button onclick="addVideo()">Add to archive</button>
-
-    <p id="message"></p>
+<section id="add-panel">
+  <input id="videoURL" placeholder="Direct MP4 video URL">
+  <input id="creator" placeholder="Creator username">
+  <input id="description" placeholder="Video description">
+  <button onclick="addVideo()">Add to archive</button>
 </section>
 
-<section id="feed"></section>
-
-</main>
-</div>
+<main id="feed"></main>
 
 <script>
-
-const STORAGE_KEY = "tiktokArchiveVideos";
-
 let videos = JSON.parse(
-    localStorage.getItem(STORAGE_KEY) || "[]"
+  localStorage.getItem("archiveVideos") || "[]"
 );
 
-function toggleAdmin() {
-    const panel = document.getElementById("admin");
-    panel.hidden = !panel.hidden;
+function saveVideos() {
+  localStorage.setItem(
+    "archiveVideos",
+    JSON.stringify(videos)
+  );
 }
 
 function addVideo() {
-    const input = document.getElementById("videoURL");
-    const message = document.getElementById("message");
+  const url = document.getElementById("videoURL").value.trim();
+  const creator = document.getElementById("creator").value.trim();
+  const description = document.getElementById("description").value.trim();
 
-    const url = input.value.trim();
+  if (!url) {
+    alert("Enter a direct MP4 URL.");
+    return;
+  }
 
-    const match = url.match(
-        /tiktok\.com\/@[^/]+\/video\/(\d+)/
-    );
+  videos.unshift({
+    url: url,
+    creator: creator || "Unknown creator",
+    description: description || "",
+    likes: 0,
+    liked: false,
+    saved: false
+  });
 
-    if (!match) {
-        message.textContent = "Please enter a valid TikTok video link.";
-        return;
-    }
+  saveVideos();
+  renderFeed();
 
-    const id = match[1];
-
-    if (videos.some(video => video.id === id)) {
-        message.textContent = "This video is already archived.";
-        return;
-    }
-
-    videos.unshift({ id });
-
-    localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(videos)
-    );
-
-    input.value = "";
-    message.textContent = "Video added!";
-
-    renderFeed();
+  document.getElementById("videoURL").value = "";
+  document.getElementById("creator").value = "";
+  document.getElementById("description").value = "";
 }
 
 function renderFeed() {
-    const feed = document.getElementById("feed");
-    feed.innerHTML = "";
+  const feed = document.getElementById("feed");
+  feed.innerHTML = "";
 
-    videos.forEach(video => {
-        const card = document.createElement("div");
-        card.className = "video";
+  videos.forEach((item, index) => {
+    const card = document.createElement("section");
+    card.className = "video-card";
 
-        const iframe = document.createElement("iframe");
-        iframe.src = "https://www.tiktok.com/embed/v2/" + video.id;
-        iframe.allow = "encrypted-media; fullscreen";
-        iframe.allowFullscreen = true;
+    const wrap = document.createElement("div");
+    wrap.className = "video-wrap";
 
-        card.appendChild(iframe);
-        feed.appendChild(card);
+    const player = document.createElement("video");
+    player.src = item.url;
+    player.autoplay = false;
+    player.loop = true;
+    player.muted = true;
+    player.playsInline = true;
+    player.controls = false;
+
+    const info = document.createElement("div");
+    info.className = "info";
+    info.innerHTML = `
+      <div class="username"></div>
+      <div class="description"></div>
+    `;
+    info.querySelector(".username").textContent = "@" + item.creator;
+    info.querySelector(".description").textContent = item.description;
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const like = document.createElement("button");
+    like.textContent = item.liked ? "❤️" : "♡";
+    like.onclick = () => {
+      item.liked = !item.liked;
+      item.likes += item.liked ? 1 : -1;
+      saveVideos();
+      renderFeed();
+    };
+
+    const likeCount = document.createElement("small");
+    likeCount.textContent = item.likes;
+
+    const bookmark = document.createElement("button");
+    bookmark.textContent = item.saved ? "★" : "☆";
+    bookmark.onclick = () => {
+      item.saved = !item.saved;
+      saveVideos();
+      renderFeed();
+    };
+
+    const bookmarkLabel = document.createElement("small");
+    bookmarkLabel.textContent = "Save";
+
+    actions.append(like, likeCount, bookmark, bookmarkLabel);
+    wrap.append(player, info, actions);
+    card.appendChild(wrap);
+    feed.appendChild(card);
+  });
+
+  setupAutoplay();
+}
+
+function setupAutoplay() {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      const player = entry.target.querySelector("video");
+      if (!player) return;
+
+      if (entry.isIntersecting) {
+        player.play().catch(() => {});
+      } else {
+        player.pause();
+      }
     });
+  }, { threshold: 0.6 });
+
+  document.querySelectorAll(".video-card").forEach(card => {
+    observer.observe(card);
+  });
 }
 
 renderFeed();
-
 </script>
 
 </body>
