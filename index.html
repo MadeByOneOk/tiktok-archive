@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TikTok Archive</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #000;
+    color: white;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 230px;
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    padding: 25px 18px;
+    border-right: 1px solid #252525;
+    background: #000;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 900;
+    margin-bottom: 35px;
+}
+
+.logo span {
+    color: #fe2c55;
+}
+
+.nav-item {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    padding: 15px 12px;
+    margin-bottom: 7px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    color: #ddd;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    background: #202020;
+    color: white;
+}
+
+.nav-icon {
+    font-size: 22px;
+}
+
+/* MAIN */
+
+main {
+    margin-left: 230px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    border-bottom: 1px solid #222;
+    flex-shrink: 0;
+}
+
+.topbar span {
+    color: #888;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.topbar span.active {
+    color: white;
+    font-weight: bold;
+    border-bottom: 2px solid white;
+    padding-bottom: 8px;
+}
+
+/* VIDEO FEED */
+
+.feed {
+    flex: 1;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+}
+
+.video-card {
+    min-height: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    scroll-snap-align: start;
+    position: relative;
+}
+
+.video-box {
+    height: min(85vh, 750px);
+    aspect-ratio: 9 / 16;
+    max-width: 90%;
+    background: #151515;
+    border-radius: 5px;
+    position: relative;
+    overflow: hidden;
+}
+
+.video-box video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #111;
+}
+
+.placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #777;
+    font-size: 18px;
+    pointer-events: none;
+}
+
+/* VIDEO DETAILS */
+
+.video-info {
+    position: absolute;
+    bottom: 20px;
+    left: 15px;
+    right: 65px;
+    z-index: 2;
+    text-shadow: 0 1px 4px black;
+}
+
+.username {
+    font-weight: bold;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.description {
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+.sound {
+    font-size: 13px;
+}
+
+/* ACTION BUTTONS */
+
+.actions {
+    position: absolute;
+    right: 12px;
+    bottom: 25px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    z-index: 3;
+}
+
+.action {
+    text-align: center;
+    cursor: pointer;
+    font-size: 23px;
+}
+
+.action small {
+    display: block;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.action.liked {
+    color: #fe2c55;
+}
+
+/* MOBILE NAV */
+
+.mobile-nav {
+    display: none;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+    .sidebar {
+        display: none;
+    }
+
+    main {
+        margin-left: 0;
+    }
+
+    .topbar {
+        height: 55px;
+    }
+
+    .video-box {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        border-radius: 0;
+    }
+
+    .video-card {
+        height: calc(100vh - 110px);
+        min-height: calc(100vh - 110px);
+    }
+
+    .mobile-nav {
+        height: 55px;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        background: #000;
+        border-top: 1px solid #252525;
+        flex-shrink: 0;
+    }
+
+    .mobile-nav div {
+        text-align: center;
+        font-size: 19px;
+        cursor: pointer;
+    }
+
+    .mobile-nav small {
+        display: block;
+        font-size: 9px;
+        margin-top: 3px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+    <div class="logo">TikTok<span> Archive</span></div>
+
+    <div class="nav-item active">⌂ Home</div>
+    <div class="nav-item">⌕ Discover</div>
+    <div class="nav-item">♡ Favorites</div>
+    <div class="nav-item">▤ Archive</div>
+    <div class="nav-item">♙ Profile</div>
+</aside>
+
+<!-- MAIN CONTENT -->
+
+<main>
+
+    <header class="topbar">
+        <span>Following</span>
+        <span class="active">For You</span>
+    </header>
+
+    <section class="feed" id="feed">
+
+        <!-- VIDEO 1 -->
+
+        <article class="video-card">
+            <div class="video-box">
+
+                <video loop playsinline muted
+                    src="videos/video1.mp4">
+                </video>
+
+                <div class="placeholder">
+                    Video 1
+                </div>
+
+                <div class="video-info">
+                    <div class="username">@archive_creator</div>
+                    <div class="description">
+                        A classic TikTok from the archive.
+                        #fyp #2020
+                    </div>
+                    <div class="sound">♫ Original sound</div>
+                </div>
+
+                <div class="actions">
+                    <div class="action" onclick="like(this)">
+                        ♡ <small>0</small>
+                    </div>
+
+                    <div class="action" onclick="alert('Comments coming soon!')">
+                        ◉ <small>Comments</small>
+                    </div>
+
+                    <div class="action" onclick="alert('Share coming soon!')">
+                        ↗ <small>Share</small>
+                    </div>
+
+                    <div class="action" onclick="bookmark(this)">
+                        ▣ <small>Save</small>
+                    </div>
+                </div>
+
+            </div>
+        </article>
+
+        <!-- VIDEO 2 -->
+
+        <article class="video-card">
+            <div class="video-box">
+
+                <video loop playsinline muted
+                    src="videos/video2.mp4">
+                </video>
+
+                <div class="placeholder">
+                    Video 2
+                </div>
+
+                <div class="video-info">
+                    <div class="username">@old_tiktok</div>
+                    <div class="description">
+                        Remember this era?
+                        #throwback #tiktok
+                    </div>
+                    <div class="sound">♫ Original sound</div>
+                </div>
+
+                <div class="actions">
+                    <div class="action" onclick="like(this)">
+                        ♡ <small>0</small>
+                    </div>
+                    <div class="action">◉ <small>Comments</small></div>
+                    <div class="action">↗ <small>Share</small></div>
+                    <div class="action" onclick="bookmark(this)">
+                        ▣ <small>Save</small>
+                    </div>
+                </div>
+
+            </div>
+        </article>
+
+    </section>
+
+    <nav class="mobile-nav">
+        <div>⌂<small>Home</small></div>
+        <div>⌕<small>Discover</small></div>
+        <div>＋<small>Upload</small></div>
+        <div>♡<small>Inbox</small></div>
+        <div>♙<small>Profile</small></div>
+    </nav>
+
+</main>
+
+<script>
+function like(button) {
+    button.classList.toggle("liked");
+
+    const count = button.querySelector("small");
+    count.textContent =
+        button.classList.contains("liked") ? "1" : "0";
+
+    button.firstChild.textContent =
+        button.classList.contains("liked") ? "♥ " : "♡ ";
+}
+
+function bookmark(button) {
+    button.classList.toggle("liked");
+}
+
+// Play videos when visible
+const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        const video = entry.target.querySelector("video");
+
+        if (!video) return;
+
+        if (entry.isIntersecting) {
+            video.play().catch(() => {});
+        } else {
+            video.pause();
+        }
+    });
+}, { threshold: 0.6 });
+
+document.querySelectorAll(".video-card").forEach(card => {
+    observer.observe(card);
+});
+</script>
+
+</body>
+</html>
