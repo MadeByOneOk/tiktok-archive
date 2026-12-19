@@ -3,13 +3,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TikTok Archive</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -19,114 +18,104 @@ body {
 }
 
 header {
-  height: 60px;
+  padding: 18px;
+  border-bottom: 1px solid #292929;
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  padding: 0 18px;
-  border-bottom: 1px solid #222;
-  font-size: 21px;
+}
+
+.logo { font-size: 23px; font-weight: bold; }
+.logo span { color: #fe2c55; }
+
+button {
+  background: #fe2c55;
+  color: white;
+  border: 0;
+  padding: 11px 15px;
+  border-radius: 7px;
+  cursor: pointer;
   font-weight: bold;
 }
 
-header span {
-  color: #fe2c55;
-}
-
-#feed {
-  height: calc(100dvh - 60px);
-  overflow-y: auto;
-  scroll-snap-type: y mandatory;
-}
-
-.video-card {
-  height: calc(100dvh - 60px);
-  min-height: 400px;
+.tabs {
   display: flex;
   justify-content: center;
-  align-items: center;
-  scroll-snap-align: start;
-  position: relative;
+  gap: 35px;
+  padding: 20px;
   border-bottom: 1px solid #222;
 }
 
-.video-wrap {
-  height: 100%;
-  width: min(100%, 430px);
-  position: relative;
-  background: #111;
+.tabs button {
+  background: transparent;
+  color: #999;
+  font-size: 15px;
 }
 
-video {
+.tabs button.active { color: white; border-bottom: 2px solid #fe2c55; }
+
+#adminPanel {
+  max-width: 550px;
+  margin: 20px auto;
+  padding: 20px;
+  background: #181818;
+  border-radius: 12px;
+}
+
+input {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  border: 1px solid #444;
+  border-radius: 7px;
+  background: #252525;
+  color: white;
+}
+
+#feed {
+  max-width: 550px;
+  margin: auto;
+  padding: 10px;
+}
+
+.video-card {
+  height: min(80vh, 750px);
+  min-height: 400px;
+  background: #111;
+  margin: 20px 0;
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.video-card video {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-.info {
+.video-info {
   position: absolute;
-  bottom: 25px;
+  bottom: 20px;
   left: 15px;
-  right: 75px;
-  text-shadow: 0 1px 4px black;
+  right: 15px;
+  text-shadow: 0 2px 5px black;
+  pointer-events: none;
 }
 
-.username {
-  font-weight: bold;
-  margin-bottom: 8px;
-}
+.creator { font-weight: bold; margin-bottom: 8px; }
 
-.description {
+#status {
+  color: #ccc;
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
-.actions {
-  position: absolute;
-  right: 12px;
-  bottom: 100px;
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  align-items: center;
-}
+.hidden { display: none !important; }
 
-.actions button {
-  border: none;
-  background: #222;
-  color: white;
-  border-radius: 50%;
-  width: 45px;
-  height: 45px;
-  font-size: 21px;
-  cursor: pointer;
-}
-
-.actions small {
-  font-size: 11px;
-}
-
-#add-panel {
-  padding: 15px;
-  background: #151515;
-  border-bottom: 1px solid #333;
-}
-
-input {
-  width: 100%;
-  padding: 12px;
-  margin: 6px 0;
-  background: #222;
-  color: white;
-  border: 1px solid #444;
-  border-radius: 6px;
-}
-
-#add-panel button {
-  padding: 11px 16px;
-  background: #fe2c55;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-weight: bold;
+@media(max-width: 600px) {
+  #adminPanel { margin: 15px; }
 }
 </style>
 </head>
@@ -134,122 +123,240 @@ input {
 <body>
 
 <header>
-  TikTok <span>&nbsp;Archive</span>
+  <div class="logo">TikTok <span>Archive</span></div>
+  <button id="loginToggle">Admin login</button>
 </header>
 
-<section id="add-panel">
-  <input id="videoURL" placeholder="Direct MP4 video URL">
-  <input id="creator" placeholder="Creator username">
-  <input id="description" placeholder="Video description">
-  <button onclick="addVideo()">Add to archive</button>
+<nav class="tabs">
+  <button id="userTab">User Uploaded</button>
+  <button id="archiveTab" class="active">Archived</button>
+</nav>
+
+<section id="adminPanel" class="hidden">
+  <h2>Admin login</h2>
+
+  <div id="loginForm">
+    <input id="email" type="email" placeholder="Admin email">
+    <input id="password" type="password" placeholder="Password">
+    <button id="loginButton">Log in</button>
+  </div>
+
+  <div id="uploadForm" class="hidden">
+    <h2>Add archived video</h2>
+    <input id="videoFile" type="file" accept="video/mp4,video/*">
+    <input id="creator" placeholder="Creator username">
+    <input id="description" placeholder="Video description">
+    <input id="originalDate" type="date">
+    <button id="uploadButton">Upload video</button>
+    <button id="logoutButton">Log out</button>
+  </div>
+
+  <p id="status"></p>
 </section>
 
 <main id="feed"></main>
 
 <script>
-let videos = JSON.parse(
-  localStorage.getItem("archiveVideos") || "[]"
+const SUPABASE_URL = "https://auaigxpofdumoregrxtn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_YXFgixFYMOT2WIRsr3fAzg_6RfkhTMv";
+
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
 );
 
-function saveVideos() {
-  localStorage.setItem(
-    "archiveVideos",
-    JSON.stringify(videos)
-  );
+let currentSection = "archived";
+let observer;
+
+const panel = document.getElementById("adminPanel");
+const statusText = document.getElementById("status");
+
+function status(message) {
+  statusText.textContent = message;
 }
 
-function addVideo() {
-  const url = document.getElementById("videoURL").value.trim();
-  const creator = document.getElementById("creator").value.trim();
-  const description = document.getElementById("description").value.trim();
+document.getElementById("loginToggle").onclick = () => {
+  panel.classList.toggle("hidden");
+};
 
-  if (!url) {
-    alert("Enter a direct MP4 URL.");
+document.getElementById("archiveTab").onclick = () => {
+  currentSection = "archived";
+  document.getElementById("archiveTab").classList.add("active");
+  document.getElementById("userTab").classList.remove("active");
+  loadVideos();
+};
+
+document.getElementById("userTab").onclick = () => {
+  currentSection = "user";
+  document.getElementById("userTab").classList.add("active");
+  document.getElementById("archiveTab").classList.remove("active");
+  document.getElementById("feed").innerHTML =
+    "<p style='text-align:center;color:#aaa'>No user-uploaded videos yet.</p>";
+};
+
+async function updateLogin() {
+  const { data } = await supabase.auth.getSession();
+  const loggedIn = !!data.session;
+
+  document.getElementById("loginForm").classList.toggle("hidden", loggedIn);
+  document.getElementById("uploadForm").classList.toggle("hidden", !loggedIn);
+  document.getElementById("loginToggle").textContent =
+    loggedIn ? "Admin panel" : "Admin login";
+}
+
+document.getElementById("loginButton").onclick = async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  status("Logging in...");
+
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    status(error.message);
     return;
   }
 
-  videos.unshift({
-    url: url,
-    creator: creator || "Unknown creator",
-    description: description || "",
-    likes: 0,
-    liked: false,
-    saved: false
-  });
+  status("Logged in successfully!");
+  await updateLogin();
+};
 
-  saveVideos();
-  renderFeed();
+document.getElementById("logoutButton").onclick = async () => {
+  await supabase.auth.signOut();
+  await updateLogin();
+  status("Logged out.");
+};
 
-  document.getElementById("videoURL").value = "";
-  document.getElementById("creator").value = "";
-  document.getElementById("description").value = "";
-}
+document.getElementById("uploadButton").onclick = async () => {
+  const file = document.getElementById("videoFile").files[0];
+  const creator = document.getElementById("creator").value.trim();
+  const description = document.getElementById("description").value.trim();
+  const originalDate = document.getElementById("originalDate").value;
 
-function renderFeed() {
+  if (!file || !creator) {
+    status("Choose a video and enter its creator.");
+    return;
+  }
+
+  if (!file.type.startsWith("video/")) {
+    status("Please choose a video file.");
+    return;
+  }
+
+  const { data: sessionData } = await supabase.auth.getSession();
+
+  if (!sessionData.session) {
+    status("Please log in first.");
+    return;
+  }
+
+  const button = document.getElementById("uploadButton");
+  button.disabled = true;
+  status("Uploading video...");
+
+  try {
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = crypto.randomUUID() + "-" + safeName;
+
+    const { error: uploadError } = await supabase.storage
+      .from("archive-videos")
+      .upload(path, file, { contentType: file.type });
+
+    if (uploadError) throw uploadError;
+
+    const { data: urlData } = supabase.storage
+      .from("archive-videos")
+      .getPublicUrl(path);
+
+    const { error: insertError } = await supabase
+      .from("videos")
+      .insert({
+        creator: creator.startsWith("@") ? creator : "@" + creator,
+        description: description,
+        video_path: urlData.publicUrl,
+        original_date: originalDate || null
+      });
+
+    if (insertError) throw insertError;
+
+    document.getElementById("videoFile").value = "";
+    document.getElementById("creator").value = "";
+    document.getElementById("description").value = "";
+    document.getElementById("originalDate").value = "";
+
+    status("Video successfully added to the archive!");
+    currentSection = "archived";
+    document.getElementById("archiveTab").classList.add("active");
+    document.getElementById("userTab").classList.remove("active");
+    await loadVideos();
+
+  } catch (error) {
+    status("Upload failed: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+};
+
+async function loadVideos() {
   const feed = document.getElementById("feed");
+
+  if (currentSection !== "archived") return;
+
+  feed.innerHTML = "<p style='text-align:center'>Loading archive...</p>";
+
+  const { data, error } = await supabase
+    .from("videos")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    feed.textContent = "Couldn't load videos: " + error.message;
+    return;
+  }
+
   feed.innerHTML = "";
 
-  videos.forEach((item, index) => {
-    const card = document.createElement("section");
+  if (!data.length) {
+    feed.textContent = "No archived videos yet.";
+    return;
+  }
+
+  data.forEach(item => {
+    const card = document.createElement("article");
     card.className = "video-card";
 
-    const wrap = document.createElement("div");
-    wrap.className = "video-wrap";
-
     const player = document.createElement("video");
-    player.src = item.url;
-    player.autoplay = false;
+    player.src = item.video_path;
     player.loop = true;
     player.muted = true;
     player.playsInline = true;
-    player.controls = false;
+    player.controls = true;
 
     const info = document.createElement("div");
-    info.className = "info";
-    info.innerHTML = `
-      <div class="username"></div>
-      <div class="description"></div>
-    `;
-    info.querySelector(".username").textContent = "@" + item.creator;
-    info.querySelector(".description").textContent = item.description;
+    info.className = "video-info";
 
-    const actions = document.createElement("div");
-    actions.className = "actions";
+    const creator = document.createElement("div");
+    creator.className = "creator";
+    creator.textContent = item.creator;
 
-    const like = document.createElement("button");
-    like.textContent = item.liked ? "❤️" : "♡";
-    like.onclick = () => {
-      item.liked = !item.liked;
-      item.likes += item.liked ? 1 : -1;
-      saveVideos();
-      renderFeed();
-    };
+    const description = document.createElement("div");
+    description.textContent = item.description || "";
 
-    const likeCount = document.createElement("small");
-    likeCount.textContent = item.likes;
-
-    const bookmark = document.createElement("button");
-    bookmark.textContent = item.saved ? "★" : "☆";
-    bookmark.onclick = () => {
-      item.saved = !item.saved;
-      saveVideos();
-      renderFeed();
-    };
-
-    const bookmarkLabel = document.createElement("small");
-    bookmarkLabel.textContent = "Save";
-
-    actions.append(like, likeCount, bookmark, bookmarkLabel);
-    wrap.append(player, info, actions);
-    card.appendChild(wrap);
-    feed.appendChild(card);
+    info.append(creator, description);
+    card.append(player, info);
+    feed.append(card);
   });
 
   setupAutoplay();
 }
 
 function setupAutoplay() {
-  const observer = new IntersectionObserver(entries => {
+  if (observer) observer.disconnect();
+
+  observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       const player = entry.target.querySelector("video");
       if (!player) return;
@@ -267,7 +374,12 @@ function setupAutoplay() {
   });
 }
 
-renderFeed();
+supabase.auth.onAuthStateChange(() => {
+  updateLogin();
+});
+
+updateLogin();
+loadVideos();
 </script>
 
 </body>
